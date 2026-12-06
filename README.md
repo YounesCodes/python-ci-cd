@@ -1,4 +1,4 @@
-# Containerized Python Flask API with GitHub Actions CI/CD Pipeline
+# Containerized Python FastAPI API with GitHub Actions CI/CD Pipeline
 
 ![](pipeline_diagram.png)
 
@@ -23,7 +23,7 @@ It automates the following, in order:
 
 | Finding | File | Severity | Resolution |
 |---|---|---|---|
-| Flask debug mode enabled | `app.py` | Blocking | `debug=False` |
+| Flask debug mode enabled (old, migrated to FastAPI since then) | `app.py` | Blocking | `debug=False` |
 | Hardcoded `host="0.0.0.0"` | `app.py` | Blocking | Replaced with env var |
 | Container running as root | `Dockerfile` | Blocking | Added non-root user `appuser` |
 

@@ -19,4 +19,4 @@ COPY . .
 RUN adduser -D appuser
 USER appuser
 
-CMD ["python", "app.py"]
+CMD ["fastapi", "run", "app.py"]
