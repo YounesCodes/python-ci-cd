@@ -1,2 +1,4 @@
-flask
+fastapi[standard]
+uvicorn[standard]
+httpx
 pytest
