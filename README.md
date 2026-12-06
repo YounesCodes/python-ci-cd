@@ -1,13 +1,52 @@
 # Containerized Python FastAPI API with GitHub Actions CI/CD Pipeline
 
+I'm rebuilding this project. v1 was a Flask app deployed on an AWS EC2 instance provisioned with Terraform. v2 moves to FastAPI + Postgres, deploys on my homelab k3s cluster, and runs more checks in the pipeline.
+
+v2 is a work in progress. What v1 did is documented further down.
+
+## v2 (in progress)
+
+### Done
+
+- Migrated from Flask to FastAPI
+- Split dependencies into `requirements.txt` (runtime, the only file installed in the image) and `requirements-dev.txt` (tests and CI tools), pinned to exact versions
+- Pinned all GitHub Actions to commit SHAs
+- Removed Terraform and the EC2 deployment
+
+### Pipeline
+
+The pipeline triggers on every push and pull request to master.
+
+It runs:
+- Dependency vulnerability scanning with pip-audit
+- Linting and format check with Ruff
+- Type checking with mypy
+- Unit testing with PyTest, fails under 80% coverage
+- Static application security testing (SAST) with Semgrep
+
+### Semgrep findings
+
+| Finding | File | Severity | Resolution |
+|---|---|---|---|
+| Dependabot has no cooldown period | `dependabot.yml` | Blocking | Added `cooldown: default-days: 7` |
+| Actions referenced by mutable tags (`@v5`, `@master`) | `ci.yaml` | Blocking | Pinned to full commit SHAs |
+
+### To do
+
+- Postgres
+- Docker image build, Trivy scan and push to GHCR
+- Deployment on the homelab k3s cluster
+- Secret scanning with gitleaks
+
+## v1 (old version)
+
 ![](pipeline_diagram.png)
 
+### Pipeline
 
-## Pipeline
+The pipeline triggered on every push to master.
 
-The pipeline triggers on every push to master.
-
-It automates the following, in order:
+It automated the following, in order:
 - Unit testing with PyTest
 - Static application security testing (SAST) with Semgrep
 - Docker image build
@@ -17,13 +56,11 @@ It automates the following, in order:
 - Infrastructure provisioning with Terraform
 - Deployment on an EC2 instance
 
-## Vulnerability findings
-
 ### Semgrep (SAST)
 
 | Finding | File | Severity | Resolution |
 |---|---|---|---|
-| Flask debug mode enabled (old, migrated to FastAPI since then) | `app.py` | Blocking | `debug=False` |
+| Flask debug mode enabled | `app.py` | Blocking | `debug=False` |
 | Hardcoded `host="0.0.0.0"` | `app.py` | Blocking | Replaced with env var |
 | Container running as root | `Dockerfile` | Blocking | Added non-root user `appuser` |
 
@@ -39,8 +76,7 @@ It automates the following, in order:
 | CVE-2026-24049 | wheel | HIGH | Fixed via `pip install --upgrade wheel` |
 | CVE-2026-23949 | jaraco.context | HIGH | Fixed via `pip install --upgrade setuptools` |
 
-
-## Infrastructure misconfig findings
+### Infrastructure misconfig findings
 
 File : `main.tf`
 
@@ -55,19 +91,10 @@ File : `main.tf`
 | CKV_AWS_382 | Ensure no security groups allow egress from 0.0.0.0:0 to port -1 | Skipped with `#checkov:skip=CKV_AWS_382: "skip"` |
 | CKV_AWS_260 | Ensure no security groups allow ingress from 0.0.0.0:0 to port 80 | Skipped with `#checkov:skip=CKV_AWS_260: "skip"` |
 
+The last three were never fixed before the AWS infrastructure was removed. In production they would need:
 
-## TO DO:
+`CKV_AWS_24` : Restrict to known IPs, or use SSM Session Manager
 
-In a production environment, the last three detections should be addressed and fixed :
-
-`CKV_AWS_24` : Restrict to known IPs, or use SSM Session Manager 
-
-`CKV_AWS_382` : Restrict egress only to what app needs (e.g. to call APIs...)
+`CKV_AWS_382` : Restrict egress only to what the app needs (e.g. to call APIs...)
 
 `CKV_AWS_260` : Either force HTTPS only, or keep HTTP but restrict to known IPs
-
-
-
-
-
-
