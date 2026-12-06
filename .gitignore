@@ -1,8 +1,6 @@
 __pycache__/
-.terraform/
-*.tfstate
-*.tfstate.backup
-.terraform.tfstate.lock.info
-.terraform.lock.hcl
-teardown.sh
+.pytest_cache
 .venv
+.ruff_cache
+.mypy_cache
+.coverage
