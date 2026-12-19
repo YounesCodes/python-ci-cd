@@ -4,4 +4,4 @@ pytest-cov==7.1.0
 ruff==0.17.6
 mypy==2.4.1
 pip-audit==2.10.1
-semgrep==1.188.0
+semgrep==1.189.0
